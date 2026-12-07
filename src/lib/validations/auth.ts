@@ -4,26 +4,26 @@ const usernameSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .min(3, "Username must be at least 3 characters.")
-  .max(20, "Username must be 20 characters or less.")
+  .min(3, "usernameMin")
+  .max(20, "usernameMax")
   .regex(
     /^[a-z0-9_]+$/,
-    "Username can only contain letters, numbers, and underscores.",
+    "usernameFormat",
   );
 
 export const loginSchema = z.object({
-  email: z.string().trim().toLowerCase().email("Enter a valid email address."),
-  password: z.string().min(1, "Password is required."),
+  email: z.string().trim().toLowerCase().email("emailInvalid"),
+  password: z.string().min(1, "passwordRequired"),
 });
 
 export const registerSchema = z.object({
-  name: z.string().trim().min(2, "Tell us what to call you.").max(60),
+  name: z.string().trim().min(2, "nameRequired").max(60),
   username: usernameSchema,
-  email: z.string().trim().toLowerCase().email("Enter a valid email address."),
+  email: z.string().trim().toLowerCase().email("emailInvalid"),
   password: z
     .string()
-    .min(8, "Use at least 8 characters.")
-    .max(72, "That password is too long."),
+    .min(8, "passwordMin")
+    .max(72, "passwordMax"),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;

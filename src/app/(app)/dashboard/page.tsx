@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { getUserXpTotal, getLevelForXp } from "@/lib/gamification";
 import { getTodaysRecommendation, getExamReadiness } from "@/lib/learning";
@@ -12,6 +13,8 @@ import { isPro } from "@/lib/subscription";
 import { getPersonalizedRecommendations } from "@/lib/actions/recommendations";
 
 export default async function DashboardPage() {
+  const locale = await getLocale();
+  const t = await getTranslations("dashboard");
   const session = await auth();
   const userId = session!.user.id;
 
@@ -45,13 +48,30 @@ export default async function DashboardPage() {
       primarySubject
         ? prisma.topicMastery.findMany({
             where: { userId, topic: { subjectId: primarySubject.id } },
-            include: { topic: true },
+            include: {
+              topic: {
+                include: {
+                  translations: {
+                    where: { locale, status: "APPROVED" },
+                    take: 1,
+                  },
+                },
+              },
+            },
           })
         : Promise.resolve([]),
       primarySubject ? getTodaysRecommendation(userId, primarySubject.id) : Promise.resolve(null),
       profile.examId ? getExamReadiness(userId, profile.examId) : Promise.resolve(null),
       profile.examId
-        ? prisma.mockExam.findFirst({ where: { examId: profile.examId, isPublished: true } })
+        ? prisma.mockExam.findFirst({
+            where: { examId: profile.examId, isPublished: true },
+            include: {
+              translations: {
+                where: { locale, status: "APPROVED" },
+                take: 1,
+              },
+            },
+          })
         : Promise.resolve(null),
 
               isPro(userId),
@@ -66,7 +86,13 @@ export default async function DashboardPage() {
     <div className="mx-auto max-w-5xl px-6 py-8">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-sm text-ink/50">{greeting()}</p>
+          <p className="text-sm text-ink/50">
+{new Date().getHours() < 12
+            ? t("morning")
+            : new Date().getHours() < 18
+              ? t("afternoon")
+              : t("evening")}
+          </p>
           <h1 className="font-display text-3xl font-semibold text-indigo">
             {session!.user.name?.split(" ")[0] ?? "there"}
           </h1>
@@ -82,7 +108,7 @@ export default async function DashboardPage() {
           {/* Today's focus / continue learning */}
           <section className="rounded-3xl bg-indigo p-6 text-paper">
             <p className="text-xs font-medium uppercase tracking-wide text-paper/60">
-              Today&apos;s focus
+{t("todayFocus")}
             </p>
             {recommendation ? (
               <>
@@ -98,16 +124,16 @@ export default async function DashboardPage() {
                   variant="primary"
                   className="mt-4"
                 >
-                  Continue learning
+{t("continueLearning")}
                 </LinkButton>
               </>
             ) : (
               <>
                 <h2 className="mt-2 font-display text-xl font-semibold">
-                  Your first lesson is waiting.
+{t("firstLesson")}
                 </h2>
                 <LinkButton href={`/learn/${primarySubject?.slug}`} variant="primary" className="mt-4">
-                  Start learning
+{t("startLearning")}
                 </LinkButton>
               </>
             )}
@@ -121,11 +147,10 @@ export default async function DashboardPage() {
                   Basira Pro
                 </p>
                 <h3 className="mt-1 font-display text-xl font-semibold text-indigo">
-                  Your next best move
+{t("nextBestMove")}
                 </h3>
                 <p className="mt-1 text-sm text-ink/60">
-                  Basira uses your practice history to decide what deserves
-                  your attention next.
+                  {t("proDescription")}
                 </p>
               </div>
 
@@ -139,12 +164,11 @@ export default async function DashboardPage() {
             {!pro ? (
               <div className="mt-5 rounded-2xl bg-[#F6F3FC] p-5">
                 <p className="font-semibold text-indigo">
-                  Unlock personalised study guidance
+{t("unlockGuidance")}
                 </p>
 
                 <p className="mt-1 max-w-xl text-sm text-ink/60">
-                  Get weakness detection, targeted revision, wrong-answer
-                  review and recommendations based on how you actually study.
+                  {t("guidanceDetails")}
                 </p>
 
                 <LinkButton
@@ -153,7 +177,7 @@ export default async function DashboardPage() {
                   size="sm"
                   className="mt-4"
                 >
-                  Upgrade to Basira Pro
+{t("upgrade")}
                 </LinkButton>
               </div>
             ) : proRecommendations.recommendations.length > 0 ? (
@@ -183,11 +207,10 @@ export default async function DashboardPage() {
             ) : (
               <div className="mt-5 rounded-2xl bg-[#F6F3FC] p-5">
                 <p className="font-semibold text-indigo">
-                  Keep building your study history.
+{t("keepHistory")}
                 </p>
                 <p className="mt-1 text-sm text-ink/60">
-                  Complete more lessons and questions so Basira can make your
-                  recommendations more precise.
+                  {t("completeMore")}
                 </p>
               </div>
             )}
@@ -195,15 +218,15 @@ export default async function DashboardPage() {
             {pro && (
               <div className="mt-4 flex flex-wrap gap-2">
                 <LinkButton href="/performance" variant="ghost" size="sm">
-                  Performance
+{t("performance")}
                 </LinkButton>
 
                 <LinkButton href="/wrong-answers" variant="ghost" size="sm">
-                  Wrong answers
+{t("wrongAnswers")}
                 </LinkButton>
 
                 <LinkButton href="/mock-analysis" variant="ghost" size="sm">
-                  Mock analysis
+{t("mockAnalysis")}
                 </LinkButton>
               </div>
             )}
@@ -212,7 +235,9 @@ export default async function DashboardPage() {
           {/* Daily goal */}
           <section className="rounded-3xl bg-paper p-6">
             <div className="flex items-center justify-between">
-              <h3 className="font-display font-semibold text-indigo">Today&apos;s goal</h3>
+              <h3 className="font-display font-semibold text-indigo">
+                {t("dailyGoal")}
+              </h3>
               <span className="font-mono-basira text-sm text-ink/60">
                 {todayMinutes}/{goalMinutes} min
               </span>
@@ -224,21 +249,25 @@ export default async function DashboardPage() {
               />
             </div>
             <p className="mt-2 text-xs text-ink/50">
-              Short on time? A few questions still keeps your streak.
+{t("shortOnTime")}
             </p>
           </section>
 
           {/* Topic mastery */}
           <section className="rounded-3xl bg-paper p-6">
-            <h3 className="font-display font-semibold text-indigo">Topic mastery</h3>
+            <h3 className="font-display font-semibold text-indigo">{t("topicMastery")}</h3>
             {masteryRows.length === 0 ? (
               <p className="mt-3 text-sm text-ink/50">
-                Complete a lesson and mastery will start tracking here.
+{t("emptyMastery")}
               </p>
             ) : (
               <div className="mt-4 flex flex-col gap-4">
                 {masteryRows.map((row) => (
-                  <MasteryBar key={row.id} label={row.topic.name} percent={row.masteryPercent} />
+<MasteryBar
+                    key={row.id}
+                    label={row.topic.translations[0]?.name ?? row.topic.name}
+                    percent={row.masteryPercent}
+                  />
                 ))}
               </div>
             )}
@@ -250,34 +279,39 @@ export default async function DashboardPage() {
 
           {/* Exam readiness */}
           <section className="rounded-3xl bg-paper p-6">
-            <h3 className="font-display font-semibold text-indigo">Exam readiness</h3>
+            <h3 className="font-display font-semibold text-indigo">{t("examReadiness")}</h3>
             {readiness?.available ? (
               <>
                 <p className="mt-3 font-mono-basira text-3xl font-semibold text-sage">
                   {readiness.score}%
                 </p>
-                <p className="mt-1 text-xs text-ink/50">Based on your real practice so far.</p>
+                <p className="mt-1 text-xs text-ink/50">
+                  {t("basedPractice")}
+                </p>
               </>
             ) : (
               <p className="mt-3 text-sm text-ink/50">
-                Complete a few lessons and practice sessions —
-                Basira will start measuring your preparation.
+                {t("readinessEmpty")}
               </p>
             )}
           </section>
 
           {/* Upcoming mock */}
           <section className="rounded-3xl bg-paper p-6">
-            <h3 className="font-display font-semibold text-indigo">Mock exam</h3>
+            <h3 className="font-display font-semibold text-indigo">
+              {t("mockExam")}
+            </h3>
             {upcomingMock ? (
               <>
-                <p className="mt-2 text-sm text-ink/70">{upcomingMock.title}</p>
+                <p className="mt-2 text-sm text-ink/70">
+                  {upcomingMock.translations[0]?.title ?? upcomingMock.title}
+                </p>
                 <LinkButton href="/mock" variant="ghost" size="sm" className="mt-3">
-                  View mock exams
+                  {t("viewMocks")}
                 </LinkButton>
               </>
             ) : (
-              <p className="mt-3 text-sm text-ink/50">No mock exam scheduled yet.</p>
+              <p className="mt-3 text-sm text-ink/50">{t("noMock")}</p>
             )}
           </section>
 
@@ -288,13 +322,6 @@ export default async function DashboardPage() {
       </div>
     </div>
   );
-}
-
-function greeting() {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
 }
 
 function isToday(date?: Date | null) {

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getLocale } from "next-intl/server";
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -34,18 +35,37 @@ export default async function MockResultsPage({
 
   const userId = session.user.id;
   const pro = await isPro(userId);
+  const locale = await getLocale();
 
   const attempt = await prisma.mockExamAttempt.findUnique({
     where: { id: attemptId },
     include: {
-      mockExam: true,
+      mockExam: {
+        include: {
+          translations: {
+            where: { locale, status: "APPROVED" },
+            take: 1,
+          },
+        },
+      },
       answers: {
         include: {
           question: {
             include: {
               topic: {
                 include: {
-                  subject: true,
+                  translations: {
+                    where: { locale, status: "APPROVED" },
+                    take: 1,
+                  },
+                  subject: {
+                    include: {
+                      translations: {
+                        where: { locale, status: "APPROVED" },
+                        take: 1,
+                      },
+                    },
+                  },
                 },
               },
             },
@@ -73,13 +93,15 @@ export default async function MockResultsPage({
   for (const answer of attempt.answers) {
     const subject = answer.question.topic.subject;
     const topic = answer.question.topic;
+    const subjectName = subject.translations[0]?.name ?? subject.name;
+    const topicName = topic.translations[0]?.name ?? topic.name;
 
     let subjectResult = subjects.get(subject.id);
 
     if (!subjectResult) {
       subjectResult = {
         id: subject.id,
-        name: subject.name,
+        name: subjectName,
         correct: 0,
         total: 0,
         topics: [],
@@ -101,7 +123,7 @@ export default async function MockResultsPage({
     if (!topicResult) {
       topicResult = {
         id: topic.id,
-        name: topic.name,
+        name: topicName,
         correct: 0,
         total: 0,
       };
@@ -173,7 +195,7 @@ export default async function MockResultsPage({
         {/* Header */}
         <div className="mb-8">
           <p className="text-sm font-medium text-indigo/60">
-            {attempt.mockExam.title}
+            {attempt.mockExam.translations[0]?.title ?? attempt.mockExam.title}
           </p>
 
           <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

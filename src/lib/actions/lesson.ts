@@ -2,6 +2,7 @@
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { getLocale } from "next-intl/server";
 import {
   awardXp,
   recordStreakActivity,
@@ -29,19 +30,29 @@ export async function submitAnswer({
 
   const userId = session.user.id;
 
-  const question = await prisma.question.findUniqueOrThrow({
-    where: { id: questionId },
+  const question = await prisma.question.findFirst({
+    where: {
+      id: questionId,
+      isPublished: true,
+    },
     include: {
       options: true,
     },
   });
 
+  if (!question) {
+    throw new Error("This question is unavailable.");
+  }
+
   const selectedOption = question.options.find(
     (option) => option.id === selectedOptionId,
   );
 
-  const isCorrect =
-    selectedOption?.isCorrect ?? false;
+  if (!selectedOption) {
+    throw new Error("The selected option does not belong to this question.");
+  }
+
+  const isCorrect = selectedOption.isCorrect;
 
   const correctOption = question.options.find(
     (option) => option.isCorrect,
@@ -82,9 +93,32 @@ export async function submitAnswer({
   const achievements =
     await evaluateAchievements(userId);
 
+  const locale = await getLocale();
+
+  const questionTranslation =
+    locale === "en"
+      ? null
+      : await prisma.questionTranslation.findUnique({
+          where: {
+            questionId_locale: {
+              questionId,
+              locale,
+            },
+          },
+          select: {
+            explanation: true,
+            status: true,
+          },
+        });
+
+  const explanation =
+    questionTranslation?.status === "APPROVED"
+      ? questionTranslation.explanation
+      : question.explanation;
+
   return {
     isCorrect,
-    explanation: question.explanation,
+    explanation,
     correctOptionId:
       correctOption?.id ?? null,
     xpAwarded,
@@ -122,9 +156,11 @@ export async function completeLesson({
       },
     });
 
+  // Content-only lessons have no assessment score.
+  // Preserve an existing score when a learner reviews a completed lesson.
   const score =
     totalCount === 0
-      ? 100
+      ? (existing?.score ?? null)
       : Math.round(
           (correctCount / totalCount) * 100,
         );
@@ -140,12 +176,12 @@ export async function completeLesson({
       userId,
       lessonId,
       status: "COMPLETED",
-      score,
+      ...(score !== null ? { score } : {}),
       completedAt: new Date(),
     },
     update: {
       status: "COMPLETED",
-      score,
+      ...(score !== null ? { score } : {}),
       completedAt: new Date(),
     },
   });

@@ -1,6 +1,7 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { getTranslations } from "next-intl/server";
 
 import { prisma } from "@/lib/prisma";
 import { registerSchema } from "@/lib/validations/auth";
@@ -11,10 +12,33 @@ export interface AuthActionState {
   fieldErrors?: Record<string, string>;
 }
 
+type AuthErrorKey =
+  | "emailInvalid"
+  | "passwordRequired"
+  | "nameRequired"
+  | "usernameMin"
+  | "usernameMax"
+  | "usernameFormat"
+  | "passwordMin"
+  | "passwordMax";
+
+const validationMessageKeys = new Set<AuthErrorKey>([
+  "emailInvalid",
+  "passwordRequired",
+  "nameRequired",
+  "usernameMin",
+  "usernameMax",
+  "usernameFormat",
+  "passwordMin",
+  "passwordMax",
+]);
+
 export async function registerAction(
   _prevState: AuthActionState,
   formData: FormData,
 ): Promise<AuthActionState> {
+  const t = await getTranslations("auth");
+
   const parsed = registerSchema.safeParse({
     name: formData.get("name"),
     username: formData.get("username"),
@@ -26,7 +50,13 @@ export async function registerAction(
     const fieldErrors: Record<string, string> = {};
 
     for (const issue of parsed.error.issues) {
-      fieldErrors[String(issue.path[0])] = issue.message;
+      const message = issue.message;
+
+      fieldErrors[String(issue.path[0])] = validationMessageKeys.has(
+        message as AuthErrorKey,
+      )
+        ? t(message as AuthErrorKey)
+        : message;
     }
 
     return { fieldErrors };
@@ -41,7 +71,7 @@ export async function registerAction(
   if (existingEmail) {
     return {
       fieldErrors: {
-        email: "An account with this email already exists.",
+        email: t("emailExists"),
       },
     };
   }
@@ -53,7 +83,7 @@ export async function registerAction(
   if (existingUsername) {
     return {
       fieldErrors: {
-        username: "Username taken. Please choose another username.",
+        username: t("usernameTaken"),
       },
     };
   }
@@ -79,7 +109,7 @@ export async function registerAction(
     ) {
       return {
         fieldErrors: {
-          username: "Username taken. Please choose another username.",
+          username: t("usernameTaken"),
         },
       };
     }
@@ -100,6 +130,8 @@ export async function loginAction(
   _prevState: AuthActionState,
   formData: FormData,
 ): Promise<AuthActionState> {
+  const t = await getTranslations("auth");
+
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
 
@@ -111,7 +143,7 @@ export async function loginAction(
     });
   } catch (error) {
     if (error && typeof error === "object" && "type" in error) {
-      return { error: "That email and password don't match." };
+      return { error: t("loginFailed") };
     }
 
     throw error;

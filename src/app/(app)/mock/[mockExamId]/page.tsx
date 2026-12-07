@@ -93,16 +93,18 @@ export default async function MockExamAttemptPage({
     <MockExamPlayer
       attemptId={attemptId}
       mockExamId={mockExamId}
-      title={mockExam.title}
-      instructions={mockExam.instructions}
+      title={mockExam.translations[0]?.title ?? mockExam.title}
+      instructions={mockExam.translations[0]?.instructions ?? mockExam.instructions}
       durationMinutes={mockExam.durationMinutes}
       remainingSeconds={remainingSeconds}
       questions={mockExam.questions.map((mockQuestion) => ({
         id: mockQuestion.question.id,
-        prompt: mockQuestion.question.prompt,
+        prompt:
+          mockQuestion.question.translations[0]?.prompt ??
+          mockQuestion.question.prompt,
         options: mockQuestion.question.options.map((option) => ({
           id: option.id,
-          text: option.text,
+          text: option.translations[0]?.text ?? option.text,
         })),
         selectedOptionId:
           answersByQuestion.get(mockQuestion.question.id) ?? null,

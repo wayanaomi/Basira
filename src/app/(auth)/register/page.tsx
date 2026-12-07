@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { registerAction, type AuthActionState } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/Button";
@@ -11,6 +12,7 @@ import { Sage } from "@/components/brand/Mascots";
 const initialState: AuthActionState = {};
 
 export default function RegisterPage() {
+  const t = useTranslations("auth");
   const [state, formAction, pending] = useActionState(registerAction, initialState);
 
   return (
@@ -23,28 +25,26 @@ export default function RegisterPage() {
           <div className="flex flex-col items-start gap-4">
             <Sage className="h-28 w-28" />
             <p className="font-display text-2xl leading-snug">
-              A little insight, every day.
-            </p>
-            <p className="text-sm text-paper/70">
-              
+              {t("tagline")}
             </p>
           </div>
           <p className="text-xs text-paper/50">
-            Free to start &middot; No card
+            {t("freeToStart")}
           </p>
         </div>
 
         <form action={formAction} className="flex flex-col gap-4 p-10">
           <h1 className="font-display text-2xl font-semibold text-indigo">
-            Start my streak
+            {t("startStreak")}
           </h1>
-          <p className="text-sm text-ink/60">Already have an account?{" "}
+          <p className="text-sm text-ink/60">
+            {t("alreadyAccount")}{" "}
             <Link href="/login" className="font-medium text-indigo underline underline-offset-2">
-              Log in
+              {t("logIn")}
             </Link>
           </p>
 
-          <Field label="What should we call you?" name="name" error={state.fieldErrors?.name}>
+          <Field label={t("nameLabel")} name="name" error={state.fieldErrors?.name}>
             <input
               name="name"
               type="text"
@@ -54,11 +54,7 @@ export default function RegisterPage() {
             />
           </Field>
 
-          <Field
-            label="Username"
-            name="username"
-            error={state.fieldErrors?.username}
-          >
+          <Field label={t("username")} name="username" error={state.fieldErrors?.username}>
             <input
               name="username"
               type="text"
@@ -68,7 +64,7 @@ export default function RegisterPage() {
             />
           </Field>
 
-          <Field label="Email" name="email" error={state.fieldErrors?.email}>
+          <Field label={t("email")} name="email" error={state.fieldErrors?.email}>
             <input
               name="email"
               type="email"
@@ -78,12 +74,12 @@ export default function RegisterPage() {
             />
           </Field>
 
-          <Field label="Password" name="password" error={state.fieldErrors?.password}>
+          <Field label={t("password")} name="password" error={state.fieldErrors?.password}>
             <input
               name="password"
               type="password"
               autoComplete="new-password"
-              placeholder="At least 8 characters"
+              placeholder={t("passwordHint")}
               className="input"
             />
           </Field>
@@ -91,7 +87,7 @@ export default function RegisterPage() {
           {state.error && <p className="text-sm text-alert">{state.error}</p>}
 
           <Button type="submit" size="lg" disabled={pending} className="mt-2">
-            {pending ? "Creating your path…" : "Start my streak"}
+            {pending ? t("creatingPath") : t("startStreak")}
           </Button>
         </form>
       </div>

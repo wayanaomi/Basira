@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
+import { getLocale } from "next-intl/server";
 import { requirePro } from "@/lib/subscription";
 
 const ENGLISH_SLUG = "english";
@@ -203,6 +204,7 @@ export async function createPersonalizedUtmeMock() {
 }
 
 export async function getMockExamForStudent(mockExamId: string) {
+  const locale = await getLocale();
   const { subjects } = await getStudentUtmeSubjects();
 
   const allowedSubjectIds = new Set(
@@ -215,6 +217,10 @@ export async function getMockExamForStudent(mockExamId: string) {
       isPublished: true,
     },
     include: {
+      translations: {
+        where: { locale, status: "APPROVED" },
+        take: 1,
+      },
       questions: {
         orderBy: {
           order: "asc",
@@ -222,9 +228,19 @@ export async function getMockExamForStudent(mockExamId: string) {
         include: {
           question: {
             include: {
+              translations: {
+                where: { locale, status: "APPROVED" },
+                take: 1,
+              },
               options: {
                 orderBy: {
                   order: "asc",
+                },
+                include: {
+                  translations: {
+                    where: { locale, status: "APPROVED" },
+                    take: 1,
+                  },
                 },
               },
               topic: {

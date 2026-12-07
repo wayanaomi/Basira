@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { NAV_ITEMS } from "@/components/navigation/nav-items";
 
-export function MobileNav({ role }: { role: string }) {
+export async function MobileNav({ role }: { role: string }) {
+  const t = await getTranslations("navigation");
   const items = NAV_ITEMS.filter(
     (item) => (!item.adminOnly || role === "ADMIN") && item.href !== "/settings",
   );
@@ -15,7 +17,7 @@ export function MobileNav({ role }: { role: string }) {
           className="flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-ink/60"
         >
           <item.icon className="h-5 w-5" />
-          {item.label}
+          {t(item.labelKey)}
         </Link>
       ))}
     </nav>

@@ -1,4 +1,5 @@
 import "server-only";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { prisma } from "@/lib/prisma";
 import { READINESS_MIN_LESSONS, READINESS_MIN_QUESTIONS } from "@/lib/constants";
@@ -115,27 +116,59 @@ export async function getNextLessonForUser(userId: string, subjectId: string) {
 
 /** Simple, purposeful recommendation: weakest reviewed topic, else the next lesson. */
 export async function getTodaysRecommendation(userId: string, subjectId: string) {
+  const locale = await getLocale();
+  const t = await getTranslations("dashboard");
+
   const weakTopic = await prisma.topicMastery.findFirst({
-    where: { userId, topic: { subjectId }, questionsAttempted: { gt: 0 }, masteryPercent: { lt: 60 } },
+    where: {
+      userId,
+      topic: { subjectId },
+      questionsAttempted: { gt: 0 },
+      masteryPercent: { lt: 60 },
+    },
     orderBy: { masteryPercent: "asc" },
-    include: { topic: true },
+    include: {
+      topic: {
+        include: {
+          translations: {
+            where: { locale, status: "APPROVED" },
+            take: 1,
+          },
+        },
+      },
+    },
   });
 
   if (weakTopic) {
+    const topicName =
+      weakTopic.topic.translations[0]?.name ?? weakTopic.topic.name;
+
     return {
       type: "REVIEW_TOPIC" as const,
       topic: weakTopic.topic,
-      reason: `${weakTopic.topic.name} needs another look.`,
+      reason: t("reviewTopicReason", { topic: topicName }),
     };
   }
 
   const next = await getNextLessonForUser(userId, subjectId);
+
   if (next) {
+    const topicTranslation = await prisma.topicTranslation.findFirst({
+      where: {
+        topicId: next.topic.id,
+        locale,
+        status: "APPROVED",
+      },
+      select: { name: true },
+    });
+
+    const topicName = topicTranslation?.name ?? next.topic.name;
+
     return {
       type: "CONTINUE_LESSON" as const,
       lesson: next.lesson,
       topic: next.topic,
-      reason: `Continue ${next.topic.name}.`,
+      reason: t("continueTopicReason", { topic: topicName }),
     };
   }
 

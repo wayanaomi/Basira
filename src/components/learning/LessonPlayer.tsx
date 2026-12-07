@@ -91,7 +91,10 @@ export function LessonPlayer({
         <Sage className="h-28 w-28" />
         <h1 className="mt-4 font-display text-2xl font-semibold text-indigo">Lesson complete</h1>
         <p className="mt-2 text-sm text-ink/60">
-          {correctCount}/{questions.length} correct &middot; longest streak {summary.streak}
+          {questions.length > 0
+            ? `${correctCount}/${questions.length} correct`
+            : "Learning content completed"}
+          {" "}&middot; longest streak {summary.streak}
         </p>
         <div className="mt-4 flex items-center gap-2 rounded-full bg-gold/10 px-4 py-2 text-gold">
           <SparkIcon className="h-5 w-5" />
@@ -135,8 +138,13 @@ export function LessonPlayer({
               size="lg"
               className="mt-8"
               onClick={() => {
-                if (contentIndex + 1 < content.length) setContentIndex((i) => i + 1);
-                else setPhase("question");
+                if (contentIndex + 1 < content.length) {
+                  setContentIndex((i) => i + 1);
+                } else if (questions.length > 0) {
+                  setPhase("question");
+                } else {
+                  void finishLesson();
+                }
               }}
             >
               Continue

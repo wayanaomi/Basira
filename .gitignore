@@ -44,3 +44,5 @@ next-env.d.ts
 
 # local database
 /prisma/dev.db
+# Local Next.js development output
+.next-dev/

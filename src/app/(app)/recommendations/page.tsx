@@ -9,14 +9,9 @@ import {
 } from "lucide-react";
 
 import { auth } from "@/auth";
+import { getTranslations } from "next-intl/server";
 import { isPro } from "@/lib/subscription";
 import { getPersonalizedRecommendations } from "@/lib/actions/recommendations";
-
-const priorityLabel = {
-  HIGH: "High priority",
-  MEDIUM: "Worth attention",
-  LOW: "Good next step",
-};
 
 export default async function RecommendationsPage() {
   const session = await auth();
@@ -25,6 +20,7 @@ export default async function RecommendationsPage() {
     redirect("/login");
   }
 
+  const t = await getTranslations("recommendations");
   const pro = await isPro(session.user.id);
 
   if (!pro) {
@@ -40,20 +36,18 @@ export default async function RecommendationsPage() {
           </p>
 
           <h1 className="mt-2 max-w-xl text-3xl font-bold tracking-tight md:text-5xl">
-            Know what to study next.
+            {t("proTitle")}
           </h1>
 
           <p className="mt-5 max-w-2xl leading-7 text-[#5F5870]">
-            Basira studies your real performance and recommends the areas
-            that deserve your attention instead of giving everyone the same
-            study plan.
+            {t("proDescription")}
           </p>
 
           <Link
             href="/upgrade"
             className="mt-8 inline-flex items-center gap-2 rounded-xl bg-[#2E1A5E] px-5 py-3 font-semibold text-white"
           >
-            Upgrade to Basira Pro
+            {t("upgrade")}
             <ArrowRight size={17} />
           </Link>
         </div>
@@ -69,26 +63,25 @@ export default async function RecommendationsPage() {
       <div className="mx-auto max-w-6xl">
         <header className="mb-8">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#684FA0]">
-            Your study plan
+            {t("pageEyebrow")}
           </p>
 
           <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
-            Know what deserves your attention.
+            {t("pageTitle")}
           </h1>
 
           <p className="mt-3 max-w-2xl text-[#686176]">
-            These recommendations are generated from your actual Basira
-            activity. No generic study plan. No invented progress.
+            {t("pageDescription")}
           </p>
         </header>
 
         <section>
           <div className="mb-4">
             <p className="font-mono text-[10px] uppercase tracking-widest text-[#7A7388]">
-              Recommended next
+              {t("recommendedNext")}
             </p>
             <h2 className="mt-1 text-xl font-bold">
-              Three useful moves
+              {t("threeMoves")}
             </h2>
           </div>
 
@@ -111,7 +104,7 @@ export default async function RecommendationsPage() {
                   </div>
 
                   <span className="font-mono text-[10px] uppercase tracking-wider text-[#7A7388]">
-                    {priorityLabel[recommendation.priority]}
+                    {recommendation.priority === "HIGH" ? t("highPriority") : recommendation.priority === "MEDIUM" ? t("worthAttention") : t("goodNextStep")}
                   </span>
                 </div>
 
@@ -138,27 +131,25 @@ export default async function RecommendationsPage() {
         <section className="mt-8 rounded-3xl border border-[#DDD6EA] bg-[#FFFEFC] p-6">
           <div>
             <p className="font-mono text-[10px] uppercase tracking-widest text-[#7A7388]">
-              Weakness map
+              {t("weaknessMap")}
             </p>
 
             <h2 className="mt-1 text-xl font-bold">
-              Areas that need more work
+              {t("areasNeedWork")}
             </h2>
 
             <p className="mt-2 text-sm text-[#686176]">
-              Basira only marks an area as weak after you have actually
-              attempted questions from it.
+              {t("weaknessExplanation")}
             </p>
           </div>
 
           {weaknesses.length === 0 ? (
             <div className="mt-6 rounded-2xl bg-[#F6F3FC] p-6 text-center">
               <p className="font-semibold">
-                No weak areas detected yet.
+                {t("noWeakness")}
               </p>
               <p className="mt-1 text-sm text-[#686176]">
-                Keep practicing. Basira will identify patterns as your real
-                performance history grows.
+                {t("keepPractising")}
               </p>
             </div>
           ) : (
@@ -197,13 +188,13 @@ export default async function RecommendationsPage() {
                   <div className="mt-3 flex items-center justify-between text-xs text-[#7A7388]">
                     <span>
                       {weakness.questionsCorrect}/
-                      {weakness.questionsAttempted} correct
+                      {weakness.questionsAttempted} {t("correct")}
                     </span>
 
                     <span className="font-semibold text-[#2E1A5E]">
                       {weakness.priority === "HIGH"
-                        ? "High priority"
-                        : "Needs attention"}
+                        ? t("weakPriority")
+                        : t("mediumPriority")}
                     </span>
                   </div>
                 </Link>

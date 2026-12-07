@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import "./globals.css";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
 
-const fontVariables = {
-  display: "var(--font-display, Arial, sans-serif)",
-  body: "var(--font-body, Arial, sans-serif)",
-  mono: "var(--font-mono-basira, monospace)",
-};
+import { rtlLocales, type Locale } from "@/i18n/locales";
+
+import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Basira — Turn exam anxiety into exam readiness",
@@ -13,12 +12,20 @@ export const metadata: Metadata = {
     "Basira turns exam preparation into a daily learning journey — one lesson, one question, one insight at a time.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: LayoutProps<"/">) {
+  const locale = await getLocale();
+  const messages = await getMessages();
+
+  const direction = rtlLocales.includes(locale as Locale)
+    ? "rtl"
+    : "ltr";
+
   return (
     <html
-      lang="en"
+      lang={locale}
+      dir={direction}
       suppressHydrationWarning
       className="h-full antialiased"
     >
@@ -42,7 +49,12 @@ export default function RootLayout({
           }}
         />
 
-        {children}
+        <NextIntlClientProvider
+          locale={locale}
+          messages={messages}
+        >
+          {children}
+        </NextIntlClientProvider>
       </body>
     </html>
   );

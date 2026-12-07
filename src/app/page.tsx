@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import {
   ArrowDown,
   ArrowRight,
@@ -8,50 +9,39 @@ import {
 } from "lucide-react";
 import { Sage } from "@/components/brand/Mascots";
 import { ThemeToggle } from "@/components/marketing/ThemeToggle";
+import { LanguageSwitcher } from "@/components/marketing/LanguageSwitcher";
 
 
-const questions = [
-  {
-    number: "01",
-    subject: "MATHEMATICS",
-    question: "If 3x + 7 = 22, what is the value of x?",
-    options: ["3", "5", "7", "9"],
-    answer: "5",
-  },
-  {
-    number: "02",
-    subject: "USE OF ENGLISH",
-    question:
-      "Choose the option that best completes the sentence: She has ___ her assignment.",
-    options: ["finish", "finishes", "finished", "finishing"],
-    answer: "finished",
-  },
-];
 
-const faqs = [
-  {
-    question: "What is Basira?",
-    answer:
-      "Basira is an exam-preparation platform built around short lessons, deliberate practice, revision and mock exams. It helps you turn preparation into a daily study habit.",
-  },
-  {
-    question: "Which exams does Basira support?",
-    answer:
-      "Basira is being built around JAMB/UTME, IELTS and other major certification exams. Exam coverage grows as the learning content is built and verified.",
-  },
-  {
-    question: "Do I have to study for hours every day?",
-    answer:
-      "No. Basira is designed around focused study sessions. The goal is consistent progress rather than forcing long study sessions when a shorter session can move you forward.",
-  },
-  {
-    question: "Does Basira use AI?",
-    answer:
-      "Technology can support parts of the experience, but Basira is designed around learning itself: useful content, practice, feedback, revision and measurable progress.",
-  },
-];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const t = await getTranslations("landing");
+  const locale = await getLocale();
+
+  const questions = [
+    {
+      number: "01",
+      subject: t("mathSubject"),
+      question: t("mathQuestion"),
+      options: ["3", "5", "7", "9"],
+      answer: "5",
+    },
+    {
+      number: "02",
+      subject: t("englishSubject"),
+      question: t("englishQuestion"),
+      options: ["finish", "finishes", "finished", "finishing"],
+      answer: "finished",
+    },
+  ];
+
+  const faqs = [
+    { question: t("faq1q"), answer: t("faq1a") },
+    { question: t("faq2q"), answer: t("faq2a") },
+    { question: t("faq3q"), answer: t("faq3a") },
+    { question: t("faq4q"), answer: t("faq4a") },
+  ];
+
   return (
     <main className="min-h-screen overflow-hidden bg-background text-foreground">
       {/* ─────────────────────────────────────────────────────────────
@@ -78,45 +68,34 @@ export default function HomePage() {
             <a
               href="#method"
               className="text-ink transition-colors hover:text-indigo"
-            >
-              How it works
-            </a>
+            >{t("navMethod")}</a>
             <a
               href="#practice"
               className="text-ink transition-colors hover:text-indigo"
-            >
-              Practice
-            </a>
+            >{t("navPractice")}</a>
             <a
               href="#exams"
               className="text-ink transition-colors hover:text-indigo"
-            >
-              Exams
-            </a>
+            >{t("navExams")}</a>
             <a
               href="#faq"
               className="text-ink transition-colors hover:text-indigo"
-            >
-              FAQ
-            </a>
+            >{t("navFaq")}</a>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <LanguageSwitcher currentLocale={locale as import("@/i18n/locales").Locale} />
             <ThemeToggle />
 
             <Link
               href="/login"
               className="hidden text-sm font-medium text-ink/80 transition-colors hover:text-indigo sm:block"
-            >
-              Log in
-            </Link>
+            >{t("login")}</Link>
 
             <Link
               href="/register"
               className="group flex items-center gap-2 bg-gold px-5 py-3 text-sm font-bold text-ink transition-transform hover:-translate-y-0.5"
-            >
-              Start learning
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            >{t("start")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
         </div>
@@ -136,28 +115,16 @@ export default function HomePage() {
                 <span className="h-px w-16 bg-gold/50" />
               </div>
 
-              <h1 className="font-display text-[clamp(4rem,8vw,8rem)] font-bold leading-[0.86] tracking-[-0.075em]">
-                Study
-                <br />
-                <span className="text-violet">smarter.</span>
-                <br />
-                Sit ready.
-              </h1>
+              <h1 className="font-display text-[clamp(4rem,8vw,8rem)] font-bold leading-[0.86] tracking-[-0.075em]">{t("heroTitle")}</h1>
 
               <div className="mt-10 grid max-w-2xl grid-cols-[1fr_auto] gap-8">
                 <p className="max-w-xl text-lg leading-8 text-ink/75">
-                  Basira turns exam preparation into something you can
-                  actually return to every day: one useful lesson, a few
-                  questions, immediate feedback, then the next step.
+                  {t("heroDescription")}
                 </p>
 
                 <div className="hidden border-l border-paper/15 pl-5 sm:block">
-                  <p className="font-mono-basira text-[10px] uppercase tracking-[0.2em] text-ink/65">
-                    Promise
-                  </p>
-                  <p className="mt-2 max-w-[110px] text-sm font-semibold leading-5 text-ink/85">
-                    A little insight, every day.
-                  </p>
+                  <p className="font-mono-basira text-[10px] uppercase tracking-[0.2em] text-ink/65">{t("promise")}</p>
+                  <p className="mt-2 max-w-[110px] text-sm font-semibold leading-5 text-ink/85">{t("promiseText")}</p>
                 </div>
               </div>
 
@@ -165,17 +132,13 @@ export default function HomePage() {
                 <Link
                   href="/register"
                   className="group inline-flex items-center gap-3 bg-gold px-7 py-4 font-bold text-ink"
-                >
-                  Start your journey
-                  <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                >{t("startJourney")}<ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
                 </Link>
 
                 <a
                   href="#method"
                   className="inline-flex items-center gap-3 border border-ink/20 px-7 py-4 font-semibold text-ink/85 transition-colors hover:border-indigo hover:text-indigo"
-                >
-                  See the method
-                  <ArrowDown className="h-4 w-4" />
+                >{t("seeMethod")}<ArrowDown className="h-4 w-4" />
                 </a>
               </div>
             </div>
@@ -194,18 +157,12 @@ export default function HomePage() {
             <div className="absolute left-[10%] right-[7%] top-[12%] rotate-[1.2deg] bg-paper p-6 text-ink shadow-2xl sm:p-8">
               <div className="flex items-start justify-between border-b border-ink/15 pb-5">
                 <div>
-                  <p className="font-mono-basira text-[9px] font-bold uppercase tracking-[0.2em] text-ink/40">
-                    TODAY&apos;S STUDY
-                  </p>
-                  <h2 className="mt-2 font-display text-2xl font-bold tracking-tight">
-                    One question at a time.
-                  </h2>
+                  <p className="font-mono-basira text-[9px] font-bold uppercase tracking-[0.2em] text-ink/40">{t("todayStudy")}</p>
+                  <h2 className="mt-2 font-display text-2xl font-bold tracking-tight">{t("oneQuestion")}</h2>
                 </div>
 
                 <div className="text-right">
-                  <p className="font-mono-basira text-[9px] uppercase tracking-[0.2em] text-ink/40">
-                    SESSION
-                  </p>
+                  <p className="font-mono-basira text-[9px] uppercase tracking-[0.2em] text-ink/40">{t("session")}</p>
                   <p className="mt-1 font-mono-basira text-sm font-bold">
                     08:42
                   </p>
@@ -246,14 +203,10 @@ export default function HomePage() {
               </div>
 
               <div className="flex items-center justify-between border-t border-ink/10 pt-5">
-                <span className="font-mono-basira text-[9px] uppercase tracking-[0.18em] text-ink/35">
-                  Question 01 / 20
-                </span>
+                <span className="font-mono-basira text-[9px] uppercase tracking-[0.18em] text-ink/35">{t("questionCount")}</span>
 
                 <span className="flex items-center gap-2 font-mono-basira text-[10px] font-bold text-ink/50">
-                  <Clock3 className="h-3.5 w-3.5" />
-                  FOCUSED SESSION
-                </span>
+                  <Clock3 className="h-3.5 w-3.5" />{t("focused")}</span>
               </div>
             </div>
 
@@ -264,20 +217,14 @@ export default function HomePage() {
               </div>
 
               <div className="max-w-[190px] border border-paper/10 bg-ink px-4 py-3">
-                <p className="text-sm font-semibold leading-5 text-[#f8f5ff]">
-                  Don&apos;t rush it. Understand it.
-                </p>
+                <p className="text-sm font-semibold leading-5 text-[#f8f5ff]">{t("sageTip")}</p>
               </div>
             </div>
 
             {/* little handwritten-style note */}
             <div className="absolute bottom-10 right-8 hidden rotate-[-4deg] border-l-2 border-gold pl-4 text-gold/80 sm:block">
-              <p className="font-mono-basira text-[9px] uppercase tracking-[0.15em]">
-                small session
-              </p>
-              <p className="mt-1 text-sm font-semibold">
-                still counts.
-              </p>
+              <p className="font-mono-basira text-[9px] uppercase tracking-[0.15em]">{t("smallSession")}</p>
+              <p className="mt-1 text-sm font-semibold">{t("stillCounts")}</p>
             </div>
           </div>
         </div>
@@ -291,43 +238,21 @@ export default function HomePage() {
         <div className="mx-auto max-w-[1440px] px-6 py-24 lg:px-10 lg:py-32">
           <div className="grid gap-16 lg:grid-cols-[0.7fr_1.3fr]">
             <div>
-              <p className="font-mono-basira text-[10px] font-bold uppercase tracking-[0.22em] text-violet">
-                02 / THE METHOD
-              </p>
+              <p className="font-mono-basira text-[10px] font-bold uppercase tracking-[0.22em] text-violet">{t("methodEyebrow")}</p>
 
-              <h2 className="mt-6 max-w-md font-display text-5xl font-bold leading-[0.95] tracking-[-0.055em] sm:text-6xl">
-                Preparation should have a rhythm.
-              </h2>
+              <h2 className="mt-6 max-w-md font-display text-5xl font-bold leading-[0.95] tracking-[-0.055em] sm:text-6xl">{t("methodTitle")}</h2>
 
               <p className="mt-7 max-w-md leading-7 text-ink/55">
-                You do not need another folder full of PDFs. You need to know
-                what to study, practice it, find the gaps and come back to
-                them.
+                {t("methodDescription")}
               </p>
             </div>
 
             <div className="border-t border-ink/15">
               {[
-                {
-                  number: "01",
-                  title: "Choose your path",
-                  text: "Tell Basira your exam, subjects and target. Your study path starts from there.",
-                },
-                {
-                  number: "02",
-                  title: "Learn in small pieces",
-                  text: "Lessons break large syllabuses into focused pieces that are easier to return to.",
-                },
-                {
-                  number: "03",
-                  title: "Practice immediately",
-                  text: "Move from explanation to questions while the idea is still fresh.",
-                },
-                {
-                  number: "04",
-                  title: "See what needs work",
-                  text: "Your activity builds a clearer picture of the topics you understand and the ones you need to revisit.",
-                },
+                { number: "01", title: t("step1"), text: t("step1Text") },
+                { number: "02", title: t("step2"), text: t("step2Text") },
+                { number: "03", title: t("step3"), text: t("step3Text") },
+                { number: "04", title: t("step4"), text: t("step4Text") },
               ].map((item) => (
                 <div
                   key={item.number}
@@ -363,18 +288,14 @@ export default function HomePage() {
           <div className="flex flex-col justify-between gap-8 border-b border-paper/10 pb-10 lg:flex-row lg:items-end">
             <div>
               <p className="font-mono-basira text-[10px] font-bold uppercase tracking-[0.22em] text-gold">
-                03 / PRACTICE
+                {t("practiceEyebrow")}
               </p>
 
-              <h2 className="mt-5 max-w-3xl font-display text-5xl font-bold leading-[0.95] tracking-[-0.055em] sm:text-6xl">
-                The point is not to answer more questions.
-                <span className="text-violet"> It is to understand why.</span>
-              </h2>
+              <h2 className="mt-5 max-w-3xl font-display text-5xl font-bold leading-[0.95] tracking-[-0.055em] sm:text-6xl">{t("practiceTitle")}</h2>
             </div>
 
             <p className="max-w-xs leading-7 text-[#f8f5ff]/80">
-              Practice is where preparation becomes measurable. Answer,
-              review, understand, return.
+              {t("practiceDescription")}
             </p>
           </div>
 
@@ -383,7 +304,7 @@ export default function HomePage() {
             <div className="border border-paper/10 bg-[#171027] text-[#f8f5ff]">
               <div className="flex items-center justify-between border-b border-paper/10 px-6 py-4">
                 <span className="font-mono-basira text-[10px] uppercase tracking-[0.18em] text-[#c8bfd9]">
-                  PRACTICE / USE OF ENGLISH
+                  {t("practiceLabel")}
                 </span>
 
                 <span className="font-mono-basira text-[10px] text-[#c8bfd9]">
@@ -392,9 +313,7 @@ export default function HomePage() {
               </div>
 
               <div className="p-6 sm:p-10">
-                <p className="font-mono-basira text-[10px] uppercase tracking-[0.18em] text-gold">
-                  Question
-                </p>
+                <p className="font-mono-basira text-[10px] uppercase tracking-[0.18em] text-gold">{t("question")}</p>
 
                 <h3 className="mt-5 max-w-2xl font-display text-2xl font-bold leading-9 text-[#f8f5ff]">
                   {questions[1].question}
@@ -418,13 +337,10 @@ export default function HomePage() {
                 </div>
 
                 <div className="mt-8 border-l-2 border-sage bg-sage/5 px-5 py-4">
-                  <p className="font-mono-basira text-[9px] font-bold uppercase tracking-[0.18em] text-sage">
-                    After your answer
-                  </p>
+                  <p className="font-mono-basira text-[9px] font-bold uppercase tracking-[0.18em] text-sage">{t("afterAnswer")}</p>
 
                   <p className="mt-2 text-sm leading-6 text-[#d8d1e5]">
-                    Basira explains the answer so the question becomes part
-                    of what you know, not just another number on a scorecard.
+                    {t("afterAnswerText")}
                   </p>
                 </div>
               </div>
@@ -440,22 +356,19 @@ export default function HomePage() {
                 </div>
 
                 <h3 className="max-w-sm font-display text-4xl font-bold leading-tight tracking-[-0.04em]">
-                  A wrong answer is useful when you learn from it.
+                  {t("wrongAnswerTitle")}
                 </h3>
 
                 <p className="mt-6 max-w-sm leading-7 text-[#f8f5ff]/80">
-                  Basira is built around the gap between “I saw this before”
-                  and “I can actually answer this under pressure.”
+                  {t("wrongAnswerText")}
                 </p>
               </div>
 
               <div className="mt-12 border-t border-paper/10 pt-7">
-                <p className="font-mono-basira text-[9px] uppercase tracking-[0.18em] text-[#c8bfd9]">
-                  THE LOOP
-                </p>
+                <p className="font-mono-basira text-[9px] uppercase tracking-[0.18em] text-[#c8bfd9]">{t("loop")}</p>
 
                 <p className="mt-3 font-display text-lg font-semibold">
-                  Learn → Practice → Understand → Return
+                  {t("loopText")}
                 </p>
               </div>
             </div>
@@ -472,26 +385,21 @@ export default function HomePage() {
           <div className="grid gap-14 lg:grid-cols-[0.75fr_1.25fr]">
             <div>
               <p className="font-mono-basira text-[10px] font-bold uppercase tracking-[0.22em] text-ink/50">
-                04 / EXAM COVERAGE
+                {t("examEyebrow")}
               </p>
 
-              <h2 className="mt-6 max-w-md font-display text-5xl font-bold leading-[0.95] tracking-[-0.055em] sm:text-6xl">
-                Different exams.
-                <br />
-                Same discipline.
-              </h2>
+              <h2 className="mt-6 max-w-md font-display text-5xl font-bold leading-[0.95] tracking-[-0.055em] sm:text-6xl">{t("examTitle")}</h2>
 
               <p className="mt-7 max-w-md leading-7 text-ink/60">
-                Start with the exam you are preparing for and build your path
-                around the subjects that actually matter to you.
+                {t("examDescription")}
               </p>
             </div>
 
             <div className="border-t border-ink/20">
               {[
-                ["JAMB / UTME", "Subjects, lessons, practice and timed mocks."],
-                ["IELTS", "Preparation built around the skills the exam demands."],
-                ["CERTIFICATIONS", "Structured preparation for major professional exams."],
+                ["JAMB / UTME", t("jambDescription")],
+                ["IELTS", t("ieltsDescription")],
+                ["CERTIFICATIONS", t("certDescription")],
               ].map(([name, description], index) => (
                 <div
                   key={name}
@@ -534,28 +442,20 @@ export default function HomePage() {
 
           <div className="flex items-center px-6 py-20 lg:px-16">
             <div className="max-w-2xl">
-              <p className="font-mono-basira text-[10px] font-bold uppercase tracking-[0.22em] text-gold">
-                THE GUIDE
-              </p>
+              <p className="font-mono-basira text-[10px] font-bold uppercase tracking-[0.22em] text-gold">{t("guide")}</p>
 
-              <h2 className="mt-6 font-display text-5xl font-bold leading-[0.95] tracking-[-0.055em] sm:text-6xl">
-                Meet Sage.
-                <br />
-                <span className="text-violet">Keep going.</span>
-              </h2>
+              <h2 className="mt-6 font-display text-5xl font-bold leading-[0.95] tracking-[-0.055em] sm:text-6xl">{t("guideTitle")}</h2>
 
               <p className="mt-7 max-w-xl text-lg leading-8 text-[#d8d1e5]">
-                Sage is Basira&apos;s study companion — calm when you are
-                stuck, direct when you need direction, and never louder than
-                the work itself.
+                {t("guideDescription")}
               </p>
 
               <div className="mt-10 border-l-2 border-gold px-5 py-1">
                 <p className="font-display text-xl font-semibold">
-                  “You don&apos;t have to finish everything today.”
+                  {t("quote")}
                 </p>
                 <p className="mt-2 text-sm text-[#d8d1e5]">
-                  Just know what to do next.
+                  {t("quoteSub")}
                 </p>
               </div>
             </div>
@@ -572,14 +472,10 @@ export default function HomePage() {
           <div className="grid gap-16 lg:grid-cols-[0.7fr_1.3fr]">
             <div>
               <p className="font-mono-basira text-[10px] font-bold uppercase tracking-[0.22em] text-violet">
-                05 / FAQ
+                {t("faqEyebrow")}
               </p>
 
-              <h2 className="mt-6 font-display text-5xl font-bold leading-[0.95] tracking-[-0.055em] sm:text-6xl">
-                Questions,
-                <br />
-                answered.
-              </h2>
+              <h2 className="mt-6 font-display text-5xl font-bold leading-[0.95] tracking-[-0.055em] sm:text-6xl">{t("faqTitle")}</h2>
             </div>
 
             <div className="border-t border-ink/15">
@@ -612,38 +508,26 @@ export default function HomePage() {
         <div className="mx-auto max-w-[1440px] px-6 py-24 lg:px-10 lg:py-32">
           <div className="grid gap-12 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>
-              <p className="font-mono-basira text-[10px] font-bold uppercase tracking-[0.22em] text-gold">
-                START HERE
-              </p>
+              <p className="font-mono-basira text-[10px] font-bold uppercase tracking-[0.22em] text-gold">{t("finalEyebrow")}</p>
 
-              <h2 className="mt-6 max-w-4xl font-display text-6xl font-bold leading-[0.9] tracking-[-0.065em] sm:text-7xl lg:text-8xl">
-                One lesson.
-                <br />
-                Then another.
-              </h2>
+              <h2 className="mt-6 max-w-4xl font-display text-6xl font-bold leading-[0.9] tracking-[-0.065em] sm:text-7xl lg:text-8xl">{t("finalTitle")}</h2>
             </div>
 
             <Link
               href="/register"
               className="group inline-flex h-fit items-center gap-3 bg-gold px-7 py-4 font-bold text-ink"
-            >
-              Start learning
-              <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+            >{t("start")}<ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
 
           <div className="mt-16 flex flex-col justify-between gap-5 border-t border-paper/10 pt-6 text-xs text-[#c8bfd9] sm:flex-row">
             <p>
-              BASIRA — A little insight, every day.
+              {t("footerTagline")}
             </p>
 
             <div className="flex gap-6">
-              <Link href="/login" className="hover:text-gold">
-                Log in
-              </Link>
-              <Link href="/register" className="hover:text-gold">
-                Create account
-              </Link>
+              <Link href="/login" className="hover:text-gold">{t("login")}</Link>
+              <Link href="/register" className="hover:text-gold">{t("createAccount")}</Link>
             </div>
           </div>
         </div>

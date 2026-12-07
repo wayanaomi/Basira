@@ -1,6 +1,7 @@
 "use server";
 
 import { auth } from "@/auth";
+import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { isPro } from "@/lib/subscription";
 
@@ -22,6 +23,8 @@ export async function getPersonalizedRecommendations() {
   }
 
   const userId = session.user.id;
+  const locale = await getLocale();
+  const t = await getTranslations("recommendations");
   const pro = await isPro(userId);
 
   if (!pro) {
@@ -44,7 +47,18 @@ export async function getPersonalizedRecommendations() {
       include: {
         topic: {
           include: {
-            subject: true,
+            translations: {
+              where: { locale, status: "APPROVED" },
+              take: 1,
+            },
+            subject: {
+              include: {
+                translations: {
+                  where: { locale, status: "APPROVED" },
+                  take: 1,
+                },
+              },
+            },
           },
         },
       },
@@ -62,7 +76,18 @@ export async function getPersonalizedRecommendations() {
           include: {
             topic: {
               include: {
-                subject: true,
+                translations: {
+                  where: { locale, status: "APPROVED" },
+                  take: 1,
+                },
+                subject: {
+                  include: {
+                    translations: {
+                      where: { locale, status: "APPROVED" },
+                      take: 1,
+                    },
+                  },
+                },
               },
             },
           },
@@ -91,10 +116,10 @@ export async function getPersonalizedRecommendations() {
     .map((item) => ({
       id: item.topicId,
       topicId: item.topicId,
-      topic: item.topic.name,
-      topicName: item.topic.name,
-      subject: item.topic.subject.name,
-      subjectName: item.topic.subject.name,
+      topic: item.topic.translations[0]?.name ?? item.topic.name,
+      topicName: item.topic.translations[0]?.name ?? item.topic.name,
+      subject: item.topic.subject.translations[0]?.name ?? item.topic.subject.name,
+      subjectName: item.topic.subject.translations[0]?.name ?? item.topic.subject.name,
       subjectSlug: item.topic.subject.slug,
       topicSlug: item.topic.slug,
       masteryPercent: item.masteryPercent,
@@ -133,8 +158,8 @@ export async function getPersonalizedRecommendations() {
     } else {
       wrongTopicCounts.set(topic.id, {
         topicId: topic.id,
-        topicName: topic.name,
-        subjectName: topic.subject.name,
+        topicName: topic.translations[0]?.name ?? topic.name,
+        subjectName: topic.subject.translations[0]?.name ?? topic.subject.name,
         subjectSlug: topic.subject.slug,
         topicSlug: topic.slug,
         count: 1,
@@ -154,10 +179,10 @@ export async function getPersonalizedRecommendations() {
     recommendations.push({
       id: `weak-topic-${weakestTopic.topicId}`,
       type: "WEAK_TOPIC",
-      title: `Focus on ${weakestTopic.topicName}`,
-      description: `${weakestTopic.subjectName} is currently at ${weakestTopic.masteryPercent}% mastery. A focused review here will give you the biggest improvement.`,
+      title: t("weakTitle", { topic: weakestTopic.topicName }),
+      description: t("weakDescription", { subject: weakestTopic.subjectName, percent: weakestTopic.masteryPercent }),
       href: `/learn/${weakestTopic.subjectSlug}/${weakestTopic.topicSlug}`,
-      actionLabel: "Review topic",
+      actionLabel: t("reviewTopic"),
       priority: weakestTopic.level,
     });
   }
@@ -166,24 +191,20 @@ export async function getPersonalizedRecommendations() {
     recommendations.push({
       id: `wrong-topic-${mostMissedTopic.topicId}`,
       type: "WRONG_ANSWERS",
-      title: `Review your ${mostMissedTopic.topicName} mistakes`,
-      description: `You've missed ${mostMissedTopic.count} recent question${
-        mostMissedTopic.count === 1 ? "" : "s"
-      } from this topic. Review them before moving on.`,
+      title: t("wrongTopicTitle", { topic: mostMissedTopic.topicName }),
+      description: t("wrongTopicDescription", { count: mostMissedTopic.count }),
       href: "/wrong-answers",
-      actionLabel: "Review mistakes",
+      actionLabel: t("reviewMistakes"),
       priority: "HIGH",
     });
   } else if (recentWrongAnswers.length > 0) {
     recommendations.push({
       id: "wrong-answers",
       type: "WRONG_ANSWERS",
-      title: "Review your recent mistakes",
-      description: `You have ${recentWrongAnswers.length} recent incorrect answer${
-        recentWrongAnswers.length === 1 ? "" : "s"
-      }. Turn those mistakes into your next revision session.`,
+      title: t("recentMistakesTitle"),
+      description: t("recentMistakesDescription", { count: recentWrongAnswers.length }),
       href: "/wrong-answers",
-      actionLabel: "Open wrong answers",
+      actionLabel: t("openWrongAnswers"),
       priority: "MEDIUM",
     });
   }
@@ -192,22 +213,20 @@ export async function getPersonalizedRecommendations() {
     recommendations.push({
       id: "first-mock",
       type: "MOCK",
-      title: "Take your first mock exam",
-      description:
-        "Use a full mock to establish a baseline and discover which areas need the most attention.",
+      title: t("firstMockTitle"),
+      description: t("firstMockDescription"),
       href: "/mock",
-      actionLabel: "Take a mock",
+      actionLabel: t("takeMock"),
       priority: "MEDIUM",
     });
   } else if (weakestTopic && mockAttempts.length >= 1) {
     recommendations.push({
       id: "next-mock",
       type: "MOCK",
-      title: "Test yourself again",
-      description:
-        "You've built enough study history to make another mock useful. Use it to measure whether your weak areas are improving.",
+      title: t("nextMockTitle"),
+      description: t("nextMockDescription"),
       href: "/mock",
-      actionLabel: "Take another mock",
+      actionLabel: t("anotherMock"),
       priority: "LOW",
     });
   }
@@ -216,11 +235,10 @@ export async function getPersonalizedRecommendations() {
     recommendations.push({
       id: "continue",
       type: "CONTINUE",
-      title: "Keep building your study history",
-      description:
-        "Complete more lessons and questions so Basira can make your study plan more precise.",
+      title: t("continueTitle"),
+      description: t("continueDescription"),
       href: "/learn",
-      actionLabel: "Continue learning",
+      actionLabel: t("continueAction"),
       priority: "LOW",
     });
   }
