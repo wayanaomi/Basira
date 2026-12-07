@@ -43,12 +43,12 @@ export default async function HomePage() {
   ];
 
   return (
-    <main className="min-h-screen overflow-hidden bg-background text-foreground">
+    <main className="min-h-screen overflow-x-clip bg-background text-foreground">
       {/* ─────────────────────────────────────────────────────────────
           HEADER
       ───────────────────────────────────────────────────────────── */}
 
-      <header className="border-b border-paper/10">
+      <header className="sticky top-0 z-50 border-b border-paper/10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-6 lg:px-10">
           <Link
             href="/"

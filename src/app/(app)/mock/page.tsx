@@ -11,16 +11,32 @@ export default async function MockPage() {
     redirect("/login");
   }
 
-  let data;
+  let data: Awaited<ReturnType<typeof getStudentUtmeSubjects>> | null = null;
+  let availabilityMessage: string | null = null;
 
   try {
     data = await getStudentUtmeSubjects();
-  } catch {
-    redirect("/onboarding");
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+
+    if (message.includes("currently for UTME students")) {
+      availabilityMessage =
+        "The personalized mock generator currently supports UTME students only. Rwanda O-Level mock exams are not available yet.";
+    } else if (
+      message.includes("Use of English") ||
+      message.includes("exactly four subjects") ||
+      message.includes("combination")
+    ) {
+      availabilityMessage = message;
+    } else {
+      availabilityMessage =
+        "We couldn't load your mock setup. Please try again later.";
+      console.error("[MockPage] Could not load mock setup:", error);
+    }
   }
 
-  const { subjects } = data;
-  const pro = await isPro(session.user.id);
+  const subjects = data?.subjects ?? [];
+  const pro = data ? await isPro(session.user.id) : false;
 
   async function startMock() {
     "use server";
@@ -48,7 +64,26 @@ export default async function MockPage() {
           </p>
         </div>
 
-        <section className="rounded-3xl border border-indigo/10 bg-paper p-6 shadow-sm">
+        {availabilityMessage ? (
+          <section className="rounded-3xl border border-indigo/10 bg-paper p-8 shadow-sm">
+            <h2 className="font-display text-2xl font-bold text-indigo">
+              Mock exams aren&apos;t available for this exam yet
+            </h2>
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-ink/65">
+              {availabilityMessage}
+            </p>
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-ink/65">
+              You can continue learning through your available lessons and practice questions.
+            </p>
+            <Link
+              href="/dashboard"
+              className="mt-6 inline-flex rounded-2xl bg-indigo px-6 py-3 text-sm font-semibold text-white"
+            >
+              Return to dashboard
+            </Link>
+          </section>
+        ) : (
+          <section className="rounded-3xl border border-indigo/10 bg-paper p-6 shadow-sm">
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-semibold text-ink">
@@ -125,7 +160,8 @@ export default async function MockPage() {
               </Link>
             </div>
           )}
-        </section>
+          </section>
+        )}
       </div>
     </main>
   );
