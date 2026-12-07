@@ -20,7 +20,7 @@ export async function submitAnswer({
   questionId: string;
   selectedOptionId: string;
   timeSpentMs: number;
-  source?: "LESSON" | "REVIEW" | "MOCK";
+  source?: "LESSON" | "REVIEW" | "MOCK" | "PRACTICE" | "SUBJECT_TEST";
 }) {
   const session = await auth();
 

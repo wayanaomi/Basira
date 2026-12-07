@@ -47,6 +47,7 @@ model User {
   dailyGoalLogs    DailyGoalLog[]
   achievements     UserAchievement[]
   mockExamAttempts MockExamAttempt[]
+  subjectTestAttempts SubjectTestAttempt[]
   recommendations  Recommendation[]
   notifications    Notification[]
   subscription     Subscription?
@@ -155,6 +156,7 @@ model Subject {
   exam     Exam             @relation(fields: [examId], references: [id], onDelete: Cascade)
   topics   Topic[]
   students StudentSubject[]
+  subjectTestAttempts SubjectTestAttempt[]
 
   @@unique([examId, slug])
 }
@@ -236,6 +238,8 @@ model Question {
   attempts        QuestionAttempt[]
   mockExamEntries MockExamQuestion[]
   mockExamAnswers MockExamAnswer[]
+  subjectTestAnswers SubjectTestAnswer[]
+  subjectTestEntries SubjectTestQuestion[]
 }
 
 model QuestionOption {
@@ -250,6 +254,7 @@ model QuestionOption {
   question         Question          @relation(fields: [questionId], references: [id], onDelete: Cascade)
   questionAttempts QuestionAttempt[]
   mockExamAnswers  MockExamAnswer[]
+  subjectTestAnswers SubjectTestAnswer[]
 }
 
 model Tag {
@@ -341,7 +346,7 @@ model QuestionAttempt {
   textAnswer       String?
   isCorrect        Boolean
   timeSpentMs      Int?
-  // LESSON | REVIEW | MOCK
+  // LESSON | REVIEW | MOCK | PRACTICE | SUBJECT_TEST
   source           String   @default("LESSON")
   attemptedAt      DateTime @default(now())
 
@@ -373,7 +378,7 @@ model StudySession {
   endedAt         DateTime?
   durationSeconds Int       @default(0)
   xpEarned        Int       @default(0)
-  // LESSON | REVIEW | MOCK
+  // LESSON | REVIEW | MOCK | PRACTICE | SUBJECT_TEST
   source          String    @default("LESSON")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -460,6 +465,63 @@ model MockExamAnswer {
   selectedOption QuestionOption? @relation(fields: [selectedOptionId], references: [id])
 
   @@unique([attemptId, questionId])
+}
+
+
+
+// Independent timed subject assessments.
+// These records are separate from full MockExamAttempt records.
+model SubjectTestAttempt {
+  id               String   @id @default(cuid())
+  userId           String
+  subjectId        String
+  startedAt        DateTime @default(now())
+  submittedAt      DateTime?
+  durationMinutes  Int
+  totalQuestions   Int      @default(0)
+  score            Int?
+  timeSpentSeconds Int      @default(0)
+  // IN_PROGRESS | SUBMITTED
+  status           String   @default("IN_PROGRESS")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  answers SubjectTestAnswer[]
+  questions SubjectTestQuestion[]
+
+  @@index([userId, startedAt])
+  @@index([subjectId])
+  @@index([status])
+}
+
+model SubjectTestAnswer {
+  id               String  @id @default(cuid())
+  attemptId        String
+  questionId       String
+  selectedOptionId String?
+  isCorrect        Boolean @default(false)
+
+  attempt        SubjectTestAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question       Question           @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  selectedOption QuestionOption?    @relation(fields: [selectedOptionId], references: [id])
+
+  @@unique([attemptId, questionId])
+  @@index([questionId])
+}
+
+
+model SubjectTestQuestion {
+  id         String @id @default(cuid())
+  attemptId  String
+  questionId String
+  order      Int    @default(0)
+
+  attempt  SubjectTestAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question Question           @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+  @@unique([attemptId, order])
+  @@index([questionId])
 }
 
 model Recommendation {

@@ -11,7 +11,8 @@
     "settings": "设置",
     "upgrade": "Basira Pro",
     "admin": "管理",
-    "logout": "退出登录"
+    "logout": "退出登录",
+    "assessments": "测评"
   },
   "dashboard": {
     "morning": "早上好",

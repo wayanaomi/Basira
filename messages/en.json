@@ -27,7 +27,8 @@
     "settings": "Settings",
     "upgrade": "Basira Pro",
     "admin": "Administration",
-    "logout": "Log out"
+    "logout": "Log out",
+    "assessments": "Assessments"
   },
   "auth": {
     "welcomeBack": "Welcome back",

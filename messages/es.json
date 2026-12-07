@@ -11,7 +11,8 @@
     "settings": "Configuración",
     "upgrade": "Basira Pro",
     "admin": "Administración",
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "assessments": "Evaluaciones"
   },
   "dashboard": {
     "morning": "Buenos días",
