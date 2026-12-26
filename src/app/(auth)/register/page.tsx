@@ -3,6 +3,8 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 
 import { registerAction, type AuthActionState } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/Button";
@@ -14,6 +16,7 @@ const initialState: AuthActionState = {};
 export default function RegisterPage() {
   const t = useTranslations("auth");
   const [state, formAction, pending] = useActionState(registerAction, initialState);
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-mist px-4 py-12">
@@ -37,12 +40,6 @@ export default function RegisterPage() {
           <h1 className="font-display text-2xl font-semibold text-indigo">
             {t("startStreak")}
           </h1>
-          <p className="text-sm text-ink/60">
-            {t("alreadyAccount")}{" "}
-            <Link href="/login" className="font-medium text-indigo underline underline-offset-2">
-              {t("logIn")}
-            </Link>
-          </p>
 
           <Field label={t("nameLabel")} name="name" error={state.fieldErrors?.name}>
             <input
@@ -75,13 +72,24 @@ export default function RegisterPage() {
           </Field>
 
           <Field label={t("password")} name="password" error={state.fieldErrors?.password}>
-            <input
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              placeholder={t("passwordHint")}
-              className="input"
-            />
+            <div className="relative">
+              <input
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                placeholder={t("passwordHint")}
+                className="input pr-12"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="absolute inset-y-0 right-3 flex items-center text-gray-600 transition hover:text-indigo"
+              >
+                {showPassword ? <Eye className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />}
+              </button>
+            </div>
           </Field>
 
           {state.error && <p className="text-sm text-alert">{state.error}</p>}
@@ -89,6 +97,12 @@ export default function RegisterPage() {
           <Button type="submit" size="lg" disabled={pending} className="mt-2">
             {pending ? t("creatingPath") : t("startStreak")}
           </Button>
+          <p className="mt-1 text-xs text-center text-ink/60">
+            {t("alreadyAccount")}{" "}
+            <Link href="/login" className="font-semibold text-indigo underline underline-offset-2">
+              {t("logIn")}
+            </Link>
+          </p>
         </form>
       </div>
     </div>
@@ -107,10 +121,10 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label htmlFor={name} className="flex flex-col gap-1.5 text-sm">
-      <span className="font-medium text-ink/80">{label}</span>
+    <div className="flex flex-col gap-1.5 text-sm">
+      <label htmlFor={name} className="font-medium text-ink/80">{label}</label>
       {children}
       {error && <span className="text-xs text-alert">{error}</span>}
-    </label>
+    </div>
   );
 }

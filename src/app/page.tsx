@@ -10,6 +10,7 @@ import {
 import { Sage } from "@/components/brand/Mascots";
 import { ThemeToggle } from "@/components/marketing/ThemeToggle";
 import { LanguageSwitcher } from "@/components/marketing/LanguageSwitcher";
+import { LandingMobileMenu } from "@/components/marketing/LandingMobileMenu";
 
 
 
@@ -64,40 +65,52 @@ export default async function HomePage() {
             </span>
           </Link>
 
-          <nav className="flex items-center gap-3 text-xs font-semibold text-ink transition-colors sm:gap-5 sm:text-sm md:gap-9">
-            <a
-              href="#method"
-              className="text-ink transition-colors hover:text-indigo"
-            >{t("navMethod")}</a>
-            <a
-              href="#practice"
-              className="text-ink transition-colors hover:text-indigo"
-            >{t("navPractice")}</a>
-            <a
-              href="#exams"
-              className="text-ink transition-colors hover:text-indigo"
-            >{t("navExams")}</a>
-            <a
-              href="#faq"
-              className="text-ink transition-colors hover:text-indigo"
-            >{t("navFaq")}</a>
+          <nav className="hidden items-center gap-9 text-sm font-semibold text-ink transition-colors md:flex">
+            <a href="#method" className="text-ink transition-colors hover:text-indigo">
+              {t("navMethod")}
+            </a>
+            <a href="#practice" className="text-ink transition-colors hover:text-indigo">
+              {t("navPractice")}
+            </a>
+            <a href="#exams" className="text-ink transition-colors hover:text-indigo">
+              {t("navExams")}
+            </a>
+            <a href="#faq" className="text-ink transition-colors hover:text-indigo">
+              {t("navFaq")}
+            </a>
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="hidden items-center gap-3 md:flex">
             <LanguageSwitcher currentLocale={locale as import("@/i18n/locales").Locale} />
             <ThemeToggle />
 
             <Link
               href="/login"
-              className="hidden text-sm font-medium text-ink/80 transition-colors hover:text-indigo sm:block"
-            >{t("login")}</Link>
+              className="text-sm font-medium text-ink/80 transition-colors hover:text-indigo"
+            >
+              {t("login")}
+            </Link>
 
             <Link
               href="/register"
               className="group flex items-center gap-2 bg-gold px-5 py-3 text-sm font-bold text-ink transition-transform hover:-translate-y-0.5"
-            >{t("start")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            >
+              {t("start")}
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
+
+          <LandingMobileMenu
+            currentLocale={locale as import("@/i18n/locales").Locale}
+            labels={{
+              method: t("navMethod"),
+              practice: t("navPractice"),
+              exams: t("navExams"),
+              faq: t("navFaq"),
+              login: t("login"),
+              start: t("start"),
+            }}
+          />
         </div>
       </header>
 
