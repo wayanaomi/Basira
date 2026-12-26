@@ -88,7 +88,7 @@ export function LessonPlayer({
   if (phase === "complete" && summary) {
     return (
       <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-6 text-center">
-        <Sage className="h-28 w-28" />
+        <Sage className="h-28 w-28" mood="celebrating" />
         <h1 className="mt-4 font-display text-2xl font-semibold text-indigo">Lesson complete</h1>
         <p className="mt-2 text-sm text-ink/60">
           {questions.length > 0
