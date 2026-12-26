@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 
 import { rtlLocales, type Locale } from "@/i18n/locales";
+import { ServiceWorkerRegistration } from "@/components/pwa/ServiceWorkerRegistration";
 
 import "./globals.css";
 
@@ -10,6 +11,14 @@ export const metadata: Metadata = {
   title: "Basira — Turn exam anxiety into exam readiness",
   description:
     "Basira turns exam preparation into a daily learning journey — one lesson, one question, one insight at a time.",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Basira",
+  },
+  icons: {
+    apple: "/icons/apple-touch-icon.png",
+  },
 };
 
 export default async function RootLayout({
@@ -54,6 +63,7 @@ export default async function RootLayout({
           messages={messages}
         >
           {children}
+                  <ServiceWorkerRegistration />
         </NextIntlClientProvider>
       </body>
     </html>
